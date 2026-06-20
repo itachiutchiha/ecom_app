@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ecommerce_app/controller/cubit/favorites_cubit.dart';
 import 'package:ecommerce_app/controller/cubit/home_page_cubit.dart';
 import 'package:ecommerce_app/routes/app_routes.dart';
 import 'package:ecommerce_app/theme/text_style.dart';
@@ -241,20 +242,54 @@ class HomePageView extends StatelessWidget {
                                     Positioned(
                                       top: 164,
                                       right: 0,
-                                      child: Container(
-                                        width: 36,
-                                        height: 36,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Center(
-                                          child: Icon(
-                                            Icons.favorite_border,
-                                            size: 16,
+                                      child:
+                                          BlocBuilder<
+                                            FavoritesCubit,
+                                            FavoritesState
+                                          >(
+                                            builder: (context, favState) {
+                                              final isFavorite =
+                                                  favState
+                                                      is FavoritesLoadedState
+                                                  ? favState.isFavorite(
+                                                      product.id,
+                                                    )
+                                                  : false;
+
+                                              return GestureDetector(
+                                                // onTap: () => context
+                                                //     .read<FavoritesCubit>()
+                                                //     .toggleFavorite(product.id),
+                                                onTap: () {
+                                                  // print('hello');
+                                                  context
+                                                      .read<FavoritesCubit>()
+                                                      .toggleFavorite(product);
+                                                },
+                                                child: Container(
+                                                  width: 36,
+                                                  height: 36,
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                        color: Colors.white,
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                  child: Center(
+                                                    child: Icon(
+                                                      isFavorite
+                                                          ? Icons.favorite
+                                                          : Icons
+                                                                .favorite_border,
+                                                      size: 16,
+                                                      color: isFavorite
+                                                          ? Colors.red
+                                                          : null,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            },
                                           ),
-                                        ),
-                                      ),
                                     ),
                                   ],
                                 ),

@@ -1,9 +1,11 @@
 import 'package:ecommerce_app/controller/cubit/auth_cubit.dart';
+import 'package:ecommerce_app/controller/cubit/favorites_cubit.dart';
 import 'package:ecommerce_app/controller/cubit/home_page_cubit.dart';
+import 'package:ecommerce_app/controller/cubit/my_cart_item_cubit.dart';
+import 'package:ecommerce_app/routes/app_router.dart';
+import 'package:ecommerce_app/routes/app_routes.dart';
 import 'package:ecommerce_app/services/product_service.dart';
 import 'package:ecommerce_app/views/pages/login_page_view.dart';
-import 'package:ecommerce_app/views/pages/main_home_page_view.dart';
-import 'package:ecommerce_app/views/pages/sign_up_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,10 +17,11 @@ class LandingPageView extends StatelessWidget {
     return StreamBuilder(
       stream: context.read<AuthCubit>().authService.authStateChange(),
       builder: (context, snapshot) {
-        print("inside StreamBuilder");
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          return MaterialApp(
+            home: const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
           );
         }
         if (snapshot.hasData) {
@@ -26,14 +29,32 @@ class LandingPageView extends StatelessWidget {
             providers: [
               BlocProvider(
                 create: (context) =>
+                    FavoritesCubit(productService: ProductServiceimpl())
+                      ..getAllFavoritesProducts(),
+              ),
+              BlocProvider(
+                create: (context) =>
                     HomePageCubit(productService: ProductServiceimpl())
                       ..loadProducts(),
               ),
+              BlocProvider(
+                create: (context) =>
+                    MyCartItemCubit(ProductServiceimpl())..getCartItems(),
+              ),
             ],
-            child: const MainHomePageView(),
+            child: MaterialApp(
+              title: 'Flutter Demo',
+              debugShowCheckedModeBanner: false,
+              theme: ThemeData(
+                primarySwatch: Colors.blue,
+                scaffoldBackgroundColor: Color(0xFFF9F9F9),
+              ),
+              onGenerateRoute: AppRouter.onGenerate,
+              initialRoute: AppRoutes.mainHomePageRoute,
+            ),
           );
         }
-        return const LoginPageView();
+        return MaterialApp(home: const LoginPageView());
       },
     );
   }

@@ -6,7 +6,6 @@ class ProductModel {
   final int rating;
   final String category;
   final String title;
-
   ProductModel({
     required this.id,
     required this.price,
@@ -17,9 +16,9 @@ class ProductModel {
     required this.title,
   });
 
-  factory ProductModel.fromJson(Map<String, dynamic> json) {
+  factory ProductModel.fromJson(Map<String, dynamic> json, String id) {
     return ProductModel(
-      id: json['id'],
+      id: id,
       price: json['price'],
       imageUrl: json['imageUrl'],
       discount: json['discount'],

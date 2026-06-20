@@ -12,7 +12,7 @@ class HomePageCubit extends Cubit<HomePageState> {
 
   void loadProducts() async {
     emit(HomePageLoadingState());
-    await Future.delayed(Duration(seconds: 5));
+    // await Future.delayed(Duration(seconds: 5));
 
     try {
       final results = await Future.wait([
@@ -28,7 +28,7 @@ class HomePageCubit extends Cubit<HomePageState> {
       );
       firtLoad = false;
     } catch (e) {
-      emit(HomePageFailureState(errorMessage: e.toString()));
+      //emit(HomePageFailureState(errorMessage: e.toString()));
     }
   }
 
@@ -44,5 +44,15 @@ class HomePageCubit extends Cubit<HomePageState> {
         NewProductsList: results[1],
       ),
     );
+  }
+
+  ProductModel? getProductById(String id) {
+    if (state is! HomePageLoadedState) return null;
+    final currentState = state as HomePageLoadedState;
+    bool isProductExisteInProductsList = currentState.discountProductsList.any(
+      (e) => e.id == id,
+    );
+    if (!isProductExisteInProductsList) return null;
+    return currentState.discountProductsList.firstWhere((e) => e.id == id);
   }
 }

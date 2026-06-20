@@ -1,12 +1,19 @@
-import 'dart:io';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ecommerce_app/models/bag_item_model.Dart';
 import 'package:ecommerce_app/models/product_model.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 abstract class ProductService {
   Future<List<ProductModel>> getAllProducts();
   Future<List<ProductModel>> getNewProducts();
   Future<List<ProductModel>> getDiscountedProducts();
+  Future<void> addProductToFavorites(ProductModel product);
+  Future<List<ProductModel>> getFavotitesProducts();
+  Future<void> deleteFromFavorites(String id);
+  Future<void> addToCart(CartItemModel cartItem);
+  Future<List<CartItemModel>> getCartItem();
+  Future<void> updateProductSize(String cartItemId, int newSize);
+  Future<void> deleteFromProductCart(String id);
 }
 
 class ProductServiceimpl extends ProductService {
@@ -16,104 +23,19 @@ class ProductServiceimpl extends ProductService {
   Future<List<ProductModel>> getAllProducts() async {
     final snapshot = await db.collection('products').get();
     final products = snapshot.docs
-        .map((doc) => ProductModel.fromJson(doc.data()))
+        .map((doc) => ProductModel.fromJson(doc.data(), doc.id))
         .toList();
     return products;
   }
 
   @override
   Future<List<ProductModel>> getDiscountedProducts() async {
-    // final List<Map<String, dynamic>> list = [
-    //   {
-    //     'id': "",
-    //     'price': 28.5,
-    //     'imageUrl':
-    //         "https://calvinklein.scene7.com/is/image/CalvinKlein/47F239G_YAF_alternate1?wid=440&hei=580&qlt=80%2C0&resMode=sharp2&op_usm=0.9%2C1.0%2C8%2C0&iccEmbed=0&fmt=webp",
-    //     'discount': 12,
-    //     'rating': 3,
-    //     'category': 'sport',
-    //     'title': 'T-shit',
-    //   },
-    //   {
-    //     'id': "",
-    //     'price': 55.25,
-    //     'imageUrl':
-    //         "https://calvinklein.scene7.com/is/image/CalvinKlein/47F266G_P74_alternate1?wid=440&hei=580&qlt=80%2C0&resMode=sharp2&op_usm=0.9%2C1.0%2C8%2C0&iccEmbed=0&fmt=webp",
-    //     'discount': 25,
-    //     'rating': 4,
-    //     'category': 'womens',
-    //     'title': 'T-shit',
-    //   },
-    //   {
-    //     'id': "",
-    //     'price': 12.25,
-    //     'imageUrl':
-    //         "https://calvinklein.scene7.com/is/image/CalvinKlein/47F322G_YAS_main?wid=1728&qlt=80%2C0&resMode=sharp2&op_usm=0.9%2C1.0%2C8%2C0&iccEmbed=0&fmt=webp",
-    //     'discount': 8,
-    //     'rating': 4,
-    //     'category': 'womens',
-    //     'title': 'Woven Monologo',
-    //   },
-    //   {
-    //     'id': "",
-    //     'price': 22.25,
-    //     'imageUrl':
-    //         "https://calvinklein.scene7.com/is/image/CalvinKlein/47A209G_P74_alternate3?wid=1728&qlt=80%2C0&resMode=sharp2&op_usm=0.9%2C1.0%2C8%2C0&iccEmbed=0&fmt=webp",
-    //     'discount': 18,
-    //     'rating': 2,
-    //     'category': 'womens',
-    //     'title': 'Archive Logo',
-    //   },
-    //   {
-    //     'id': "",
-    //     'price': 65.75,
-    //     'imageUrl':
-    //         "https://calvinklein.scene7.com/is/image/CalvinKlein/44F153G_GNA_main?wid=1728&qlt=80%2C0&resMode=sharp2&op_usm=0.9%2C1.0%2C8%2C0&iccEmbed=0&fmt=webp",
-    //     'discount': 28,
-    //     'rating': 5,
-    //     'category': 'womens',
-    //     'title': 'Linen Blend Classic Shirt',
-    //   },
-    //   {
-    //     'id': "",
-    //     'price': 35.99,
-    //     'imageUrl':
-    //         "https://calvinklein.scene7.com/is/image/CalvinKlein/47G784G_1WV_alternate3?wid=1728&qlt=80%2C0&resMode=sharp2&op_usm=0.9%2C1.0%2C8%2C0&iccEmbed=0&fmt=webp",
-    //     'discount': 15,
-    //     'rating': 5,
-    //     'category': 'womens',
-    //     'title': 'Washed Chambray Romper',
-    //   },
-    //   {
-    //     'id': "",
-    //     'price': 19.59,
-    //     'imageUrl':
-    //         "https://calvinklein.scene7.com/is/image/CalvinKlein/47G203G_4TJ_alternate3?wid=1728&qlt=80%2C0&resMode=sharp2&op_usm=0.9%2C1.0%2C8%2C0&iccEmbed=0&fmt=webp",
-    //     'discount': 50,
-    //     'rating': 4,
-    //     'category': 'womens',
-    //     'title': 'Monologo Terry Cropped Hoodie',
-    //   },
-    //   {
-    //     'id': "",
-    //     'price': 29.5,
-    //     'imageUrl':
-    //         "https://calvinklein.scene7.com/is/image/CalvinKlein/47D214G_PEZ_alternate3?wid=1728&qlt=80%2C0&resMode=sharp2&op_usm=0.9%2C1.0%2C8%2C0&iccEmbed=0&fmt=webp",
-    //     'discount': 30,
-    //     'rating': 5,
-    //     'category': 'womens',
-    //     'title': 'Monologo Rib Polo Mini Dress',
-    //   },
-    // ];
-    // for (final product in list) {
-    //   db.collection('products').add(product);
-    // }
     final snapshot = await db
         .collection('products')
         .where('discount', isNotEqualTo: 0)
         .get();
     final products = snapshot.docs
-        .map((doc) => ProductModel.fromJson(doc.data()))
+        .map((doc) => ProductModel.fromJson(doc.data(), doc.id))
         .toList();
 
     return products;
@@ -126,8 +48,77 @@ class ProductServiceimpl extends ProductService {
         .where('discount', isEqualTo: 0)
         .get();
     final products = snapshot.docs
-        .map((doc) => ProductModel.fromJson(doc.data()))
+        .map((doc) => ProductModel.fromJson(doc.data(), doc.id))
         .toList();
     return products;
+  }
+
+  @override
+  Future<List<ProductModel>> getFavotitesProducts() async {
+    final favoritesRefernce = db
+        .collection('users')
+        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .collection('favorites');
+    final snapshot = await favoritesRefernce.get();
+    return snapshot.docs
+        .map((doc) => ProductModel.fromJson(doc.data(), doc.id))
+        .toList();
+  }
+
+  @override
+  Future<void> addProductToFavorites(ProductModel product) async {
+    final favoritesRefernce = db
+        .collection('users')
+        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .collection('favorites');
+    await favoritesRefernce.doc(product.id).set(product.toJson());
+  }
+
+  @override
+  Future<void> deleteFromFavorites(String id) async {
+    final favoritesRefernce = db
+        .collection('users')
+        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .collection('favorites');
+    await favoritesRefernce.doc(id).delete();
+  }
+
+  @override
+  Future<void> addToCart(CartItemModel cartItem) async {
+    final cartRefernce = db
+        .collection('users')
+        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .collection('Cart');
+    // await cartRefernce.add(cartItem.toMap());
+    await cartRefernce.doc(cartItem.id).set(cartItem.toMap());
+  }
+
+  @override
+  Future<List<CartItemModel>> getCartItem() async {
+    final cartRefernce = db
+        .collection('users')
+        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .collection('Cart');
+    final snapshot = await cartRefernce.get();
+    return snapshot.docs.map((doc) => CartItemModel.fromDoc(doc)).toList();
+  }
+
+  @override
+  Future<void> updateProductSize(String cartItemId, int newSize) async {
+    print('cartItemID ->  $cartItemId');
+    final cartRefernce = db
+        .collection('users')
+        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .collection('Cart');
+    await cartRefernce.doc(cartItemId).update({'quantity': newSize});
+  }
+
+  @override
+  Future<void> deleteFromProductCart(String id) async {
+    final cartRefernce = db
+        .collection('users')
+        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .collection('Cart');
+    await cartRefernce.doc(id).delete();
   }
 }
