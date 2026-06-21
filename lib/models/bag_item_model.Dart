@@ -40,7 +40,7 @@ class CartItemModel {
 
   factory CartItemModel.fromMap(Map<String, dynamic> map) {
     return CartItemModel(
-      id: map['id'],
+      id: map['id'] ?? '',
       productId: map['productId'] ?? '',
       title: map['title'] ?? '',
       price: (map['price'] ?? 0).toDouble(),
@@ -51,7 +51,7 @@ class CartItemModel {
     ? (map['addedAt'] as Timestamp).toDate() 
     : DateTime.now(),
     );
-  };
+  }
 
   Map<String, dynamic> toMap() => {
     'productId': productId,
@@ -60,7 +60,7 @@ class CartItemModel {
     'imageUrl': imageUrl,
     'quantity': quantity,
     'size': size,
-    'addedAt': FieldValue.serverTimestamp(),
+    'addedAt': Timestamp.fromDate(DateTime.now()),
   };
 
   // useful for changing quantity

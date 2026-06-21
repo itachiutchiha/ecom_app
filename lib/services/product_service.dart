@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app/models/bag_item_model.Dart';
+import 'package:ecommerce_app/models/order_model.dart';
 import 'package:ecommerce_app/models/product_model.dart';
+import 'package:ecommerce_app/utils/helpers/uuid_helper.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 abstract class ProductService {
@@ -14,6 +16,13 @@ abstract class ProductService {
   Future<List<CartItemModel>> getCartItem();
   Future<void> updateProductSize(String cartItemId, int newSize);
   Future<void> deleteFromProductCart(String id);
+  Future<String> placeOrder(
+    List<CartItemModel> cartItems,
+    double totalPrice,
+    String address,
+    String paymentMethod,
+  );
+  Future<List<OrderModel>> getAllOrders();
 }
 
 class ProductServiceimpl extends ProductService {
@@ -120,5 +129,38 @@ class ProductServiceimpl extends ProductService {
         .doc(FirebaseAuth.instance.currentUser!.uid)
         .collection('Cart');
     await cartRefernce.doc(id).delete();
+  }
+
+  @override
+  Future<String> placeOrder(
+    List<CartItemModel> cartItems,
+    double totalPrice,
+    String address,
+    String paymentMethod,
+  ) async {
+    final cartRefernce = db.collection('orders');
+    String orderId = uuid.v4();
+    OrderModel orderModel = OrderModel(
+      id: orderId,
+      userId: FirebaseAuth.instance.currentUser!.uid,
+      items: cartItems,
+      totalPrice: totalPrice,
+      status: 'pendding',
+      paymentMethod: paymentMethod,
+      address: address,
+      createdAt: DateTime.now(),
+    );
+    await cartRefernce.doc(orderId).set(orderModel.toMap());
+    return orderId;
+  }
+
+  @override
+  Future<List<OrderModel>> getAllOrders() async {
+    final snapshot = await db
+        .collection('orders')
+        .where('userId', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
+        .orderBy('createdAt', descending: true)
+        .get();
+    return snapshot.docs.map((order) => OrderModel.fromDoc(order)).toList();
   }
 }

@@ -2,6 +2,7 @@ import 'package:ecommerce_app/controller/cubit/auth_cubit.dart';
 import 'package:ecommerce_app/controller/cubit/favorites_cubit.dart';
 import 'package:ecommerce_app/controller/cubit/home_page_cubit.dart';
 import 'package:ecommerce_app/controller/cubit/my_cart_item_cubit.dart';
+import 'package:ecommerce_app/controller/cubit/order_cubit.dart';
 import 'package:ecommerce_app/routes/app_router.dart';
 import 'package:ecommerce_app/routes/app_routes.dart';
 import 'package:ecommerce_app/services/product_service.dart';
@@ -40,6 +41,10 @@ class LandingPageView extends StatelessWidget {
               BlocProvider(
                 create: (context) =>
                     MyCartItemCubit(ProductServiceimpl())..getCartItems(),
+              ),
+              BlocProvider(
+                create: (context) =>
+                    OrderCubit((ProductServiceimpl()))..getAllOrders(),
               ),
             ],
             child: MaterialApp(

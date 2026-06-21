@@ -2,6 +2,7 @@ import 'package:ecommerce_app/views/pages/mybag_page_view.dart';
 import 'package:ecommerce_app/views/pages/favorites_page_view.dart';
 import 'package:ecommerce_app/views/pages/home_page_view.dart';
 import 'package:ecommerce_app/views/pages/log_out_page.dart';
+import 'package:ecommerce_app/views/pages/order_page_view.dart';
 import 'package:ecommerce_app/views/pages/test_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
@@ -25,7 +26,7 @@ class MainHomePageView extends StatelessWidget {
           ),
         ),
         PersistentTabConfig(
-          screen: TestScreen(),
+          screen: OrderPageView(),
           item: ItemConfig(
             icon: Icon(Icons.shopping_cart),
             inactiveIcon: Icon(Icons.shopping_cart_outlined),
