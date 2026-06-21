@@ -145,7 +145,7 @@ class ProductServiceimpl extends ProductService {
       userId: FirebaseAuth.instance.currentUser!.uid,
       items: cartItems,
       totalPrice: totalPrice,
-      status: 'pendding',
+      status: 'Processing',
       paymentMethod: paymentMethod,
       address: address,
       createdAt: DateTime.now(),

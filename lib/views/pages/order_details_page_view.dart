@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:ecommerce_app/models/order_model.dart';
 import 'package:flutter/material.dart';
 
@@ -75,10 +76,10 @@ class OrderDetailsPage extends StatelessWidget {
               ),
               Text(
                 order.status[0].toUpperCase() + order.status.substring(1),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF1D9E75),
+                  color: statusColor(order.status),
                 ),
               ),
             ],
@@ -110,20 +111,10 @@ class OrderDetailsPage extends StatelessWidget {
                     borderRadius: const BorderRadius.horizontal(
                       left: Radius.circular(8),
                     ),
-                    child: Image.network(
-                      item.imageUrl,
+                    child: CachedNetworkImage(
+                      imageUrl: item.imageUrl,
                       width: 105,
-                      // height: 110,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        width: 90,
-                        height: 110,
-                        color: Colors.grey[100],
-                        child: const Icon(
-                          Icons.image_outlined,
-                          color: Colors.grey,
-                        ),
-                      ),
                     ),
                   ),
 
@@ -235,5 +226,31 @@ class OrderDetailsPage extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+Color statusColor(String orderStatus) {
+  switch (orderStatus) {
+    case 'Delivered':
+      return const Color(0xFF2AA952);
+    case 'Cancelled':
+      return Colors.red[600]!;
+    case 'Processing':
+      return const Color(0xFF854F0B);
+    default:
+      return Colors.grey[600]!;
+  }
+}
+
+IconData statusIcon(String orderStatus) {
+  switch (orderStatus) {
+    case 'Delivered':
+      return Icons.check_circle_outline;
+    case 'Cancelled':
+      return Icons.cancel_outlined;
+    case 'processing':
+      return Icons.autorenew;
+    default:
+      return Icons.access_time;
   }
 }

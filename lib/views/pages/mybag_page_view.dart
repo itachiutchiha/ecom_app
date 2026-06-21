@@ -1,8 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cherry_toast/cherry_toast.dart';
+import 'package:cherry_toast/resources/arrays.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app/controller/cubit/checkout_cubit.dart';
 import 'package:ecommerce_app/controller/cubit/favorites_cubit.dart';
 import 'package:ecommerce_app/controller/cubit/home_page_cubit.dart';
 import 'package:ecommerce_app/controller/cubit/my_cart_item_cubit.dart';
+import 'package:ecommerce_app/controller/cubit/order_cubit.dart';
 import 'package:ecommerce_app/models/product_model.dart';
 import 'package:ecommerce_app/services/product_service.dart';
 import 'package:ecommerce_app/utils/helpers/show_app_snack_bar.dart';
@@ -347,7 +351,19 @@ class MyBagScreen extends StatelessWidget {
                 child: BlocConsumer<CheckoutCubit, CheckoutState>(
                   listener: (context, state) {
                     if (state is CheckoutLoadedState) {
-                      showSuccessSnackBar(context, "order has been submitted");
+                      // showSuccessSnackBar(context, "order has been submitted");
+                      CherryToast.success(
+                        title: Text(
+                          'order has been submitted',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        action: Text('check the order page'),
+                        displayCloseButton: true,
+                        toastDuration: const Duration(seconds: 2),
+                        // This locks it to the top right of the viewport
+                        toastPosition: Position.top,
+                        animationType: AnimationType.fromRight,
+                      ).show(context);
                     }
                   },
                   builder: (context, state) {
@@ -362,6 +378,7 @@ class MyBagScreen extends StatelessWidget {
                           "test",
                           "Card",
                         );
+                        await context.read<OrderCubit>().refreshOrders();
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(

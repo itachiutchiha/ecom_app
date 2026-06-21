@@ -21,4 +21,10 @@ class OrderCubit extends Cubit<OrderState> {
     final List<OrderModel> orders = await productService.getAllOrders();
     emit(OrderLoadedState(orders));
   }
+
+  void filterOrders(String orderStatus) {
+    final currentState = state;
+    if (currentState is! OrderLoadedState) return;
+    emit(OrderLoadedState(currentState.orders, orderStatus: orderStatus));
+  }
 }

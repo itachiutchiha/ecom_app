@@ -7,6 +7,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class OrderPageView extends StatelessWidget {
   const OrderPageView({super.key});
 
+  final List<String> orderStatus = const [
+    "Delivered",
+    "Processing",
+    "Cancelled",
+  ];
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -37,6 +42,17 @@ class OrderPageView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
+              // SizedBox(
+              //   height: 30,
+              //   child: ListView.builder(
+              //     itemCount: 4,
+              //     itemBuilder: (context, index) {
+              //       return Text("");
+              //     },
+              //   ),
+              // ),
+              OrderFilterBar(),
+              const SizedBox(height: 24),
               BlocBuilder<OrderCubit, OrderState>(
                 builder: (context, state) {
                   if (state is OrderLoadingState) {
@@ -52,13 +68,25 @@ class OrderPageView extends StatelessWidget {
                     );
                   }
                   if (state is OrderLoadedState) {
-                    print('i am heree hahah');
+                    if (state.orders.isEmpty) {
+                      return Expanded(
+                        child: Center(
+                          child: Text(
+                            'There Is No Order',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
                     return Expanded(
                       child: ListView.builder(
                         // padding: const EdgeInsets.all(16),
-                        itemCount: state.orders.length,
+                        itemCount: state.filterdOrders.length,
                         itemBuilder: (context, index) =>
-                            OrderCard(order: state.orders[index]),
+                            OrderCard(order: state.filterdOrders[index]),
                       ),
                     );
                   }
@@ -76,14 +104,13 @@ class OrderPageView extends StatelessWidget {
 class OrderCard extends StatelessWidget {
   final OrderModel order;
   const OrderCard({required this.order});
-
   Color get _statusColor {
     switch (order.status) {
-      case 'delivered':
+      case 'Delivered':
         return const Color(0xFF2AA952);
-      case 'shipped':
-        return const Color(0xFF0C447C);
-      case 'processing':
+      case 'Cancelled':
+        return Colors.red[600]!;
+      case 'Processing':
         return const Color(0xFF854F0B);
       default:
         return Colors.grey[600]!;
@@ -92,10 +119,10 @@ class OrderCard extends StatelessWidget {
 
   IconData get _statusIcon {
     switch (order.status) {
-      case 'delivered':
+      case 'Delivered':
         return Icons.check_circle_outline;
-      case 'shipped':
-        return Icons.local_shipping_outlined;
+      case 'Cancelled':
+        return Icons.cancel_outlined;
       case 'processing':
         return Icons.autorenew;
       default:
@@ -250,6 +277,93 @@ class OrderCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class OrderFilterBar extends StatefulWidget {
+  const OrderFilterBar({Key? key}) : super(key: key);
+
+  @override
+  State<OrderFilterBar> createState() => _OrderFilterBarState();
+}
+
+class _OrderFilterBarState extends State<OrderFilterBar> {
+  // Local list of your order statuses
+  final List<String> statuses = ["All", "Delivered", "Processing", "Cancelled"];
+  String selectedStatus =
+      "All"; // Default selected value matching your screenshot
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 30, // Matches the vertical constraint of the pills
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: statuses.length,
+        // padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemBuilder: (context, index) {
+          final status = statuses[index];
+          return Padding(
+            padding: const EdgeInsets.only(
+              right: 12,
+            ), // Spacing between capsule buttons
+            child: StatusFilterPill(
+              label: status,
+              isSelected: selectedStatus == status,
+              onTap: () {
+                setState(() {
+                  selectedStatus = status;
+                });
+                print('woooooooow');
+                context.read<OrderCubit>().filterOrders(status);
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class StatusFilterPill extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const StatusFilterPill({
+    Key? key,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        height: 30,
+        width: 100,
+        duration: const Duration(milliseconds: 200),
+        // padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+        decoration: BoxDecoration(
+          // Active state uses the deep matte black from your screenshot, inactive uses a light gray
+          color: isSelected ? const Color(0xFF1E1E1E) : const Color(0xFFF5F5F5),
+          borderRadius: BorderRadius.circular(30), // Perfect capsule shape
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              // Switch text color dynamically
+              color: isSelected ? Colors.white : Colors.black87,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
       ),
     );
   }
