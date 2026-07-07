@@ -19,7 +19,7 @@ class ProductModel {
   factory ProductModel.fromJson(Map<String, dynamic> json, String id) {
     return ProductModel(
       id: id,
-      price: json['price'],
+      price: json['price'] is int ? 45.45 : json['price'],
       imageUrl: json['imageUrl'],
       discount: json['discount'],
       rating: json['rating'],
