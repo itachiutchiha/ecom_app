@@ -1,42 +1,66 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 abstract class AuthBase {
   User? get currentUser;
-  Future<User?> loginWhitEmailAndPassword({required email, required password});
-  Future<User?> signUpWhitEmailAndPassword({required email, required password});
+  Future<User?> loginWithEmailAndPassword({
+    required String email,
+    required String password,
+  });
+  Future<User?> signUpWithEmailAndPassword({
+    required String email,
+    required String password,
+  });
   Stream<User?> authStateChange();
-  void logOut();
+  Future<void> logOut();
 }
 
 class Auth extends AuthBase {
   final _firebaseAuth = FirebaseAuth.instance;
 
   @override
-  Future<User?> loginWhitEmailAndPassword({
-    required email,
-    required password,
+  Future<User?> loginWithEmailAndPassword({
+    required String email,
+    required String password,
   }) async {
-    final user = await _firebaseAuth.signInWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
-    return user.user;
+    try {
+      final userCredential = await _firebaseAuth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      debugPrint('User logged in successfully: ${userCredential.user?.email}');
+      return userCredential.user;
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Login error: ${e.message}');
+      rethrow;
+    } catch (e) {
+      debugPrint('Unexpected login error: $e');
+      rethrow;
+    }
   }
 
   @override
-  Future<User?> signUpWhitEmailAndPassword({
-    required email,
-    required password,
+  Future<User?> signUpWithEmailAndPassword({
+    required String email,
+    required String password,
   }) async {
-    final user = await _firebaseAuth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
-    return user.user;
+    try {
+      final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      debugPrint('User signed up successfully: ${userCredential.user?.email}');
+      return userCredential.user;
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Sign up error: ${e.message}');
+      rethrow;
+    } catch (e) {
+      debugPrint('Unexpected sign up error: $e');
+      rethrow;
+    }
   }
 
   @override
-  // TODO: implement currentUser
   User? get currentUser => _firebaseAuth.currentUser;
 
   @override
@@ -44,8 +68,17 @@ class Auth extends AuthBase {
     return _firebaseAuth.authStateChanges();
   }
 
-  void logOut() {
-    print("log out");
-    _firebaseAuth.signOut();
+  @override
+  Future<void> logOut() async {
+    try {
+      await _firebaseAuth.signOut();
+      debugPrint('User logged out successfully');
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Logout error: ${e.message}');
+      rethrow;
+    } catch (e) {
+      debugPrint('Unexpected logout error: $e');
+      rethrow;
+    }
   }
 }

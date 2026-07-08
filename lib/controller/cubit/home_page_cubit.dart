@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ecommerce_app/models/product_model.dart';
 import 'package:ecommerce_app/services/product_service.dart';
@@ -7,12 +7,11 @@ part 'home_page_state.dart';
 
 class HomePageCubit extends Cubit<HomePageState> {
   final ProductService productService;
-  bool firtLoad = true;
+  bool firstLoad = true;
   HomePageCubit({required this.productService}) : super(HomePageInitial());
 
-  void loadProducts() async {
+  Future<void> loadProducts() async {
     emit(HomePageLoadingState());
-    // await Future.delayed(Duration(seconds: 5));
 
     try {
       final results = await Future.wait([
@@ -23,36 +22,42 @@ class HomePageCubit extends Cubit<HomePageState> {
       emit(
         HomePageLoadedState(
           discountProductsList: results[0],
-          NewProductsList: results[1],
+          newProductsList: results[1],
         ),
       );
-      firtLoad = false;
+      firstLoad = false;
     } catch (e) {
-      //emit(HomePageFailureState(errorMessage: e.toString()));
+      debugPrint('Error loading products: $e');
+      emit(HomePageFailureState(errorMessage: e.toString()));
     }
   }
 
   Future<void> refresh() async {
-    final results = await Future.wait([
-      productService.getDiscountedProducts(),
-      productService.getNewProducts(),
-    ]);
+    try {
+      final results = await Future.wait([
+        productService.getDiscountedProducts(),
+        productService.getNewProducts(),
+      ]);
 
-    emit(
-      HomePageLoadedState(
-        discountProductsList: results[0],
-        NewProductsList: results[1],
-      ),
-    );
+      emit(
+        HomePageLoadedState(
+          discountProductsList: results[0],
+          newProductsList: results[1],
+        ),
+      );
+    } catch (e) {
+      debugPrint('Error refreshing products: $e');
+      emit(HomePageFailureState(errorMessage: e.toString()));
+    }
   }
 
   ProductModel? getProductById(String id) {
     if (state is! HomePageLoadedState) return null;
     final currentState = state as HomePageLoadedState;
-    bool isProductExisteInProductsList = currentState.discountProductsList.any(
+    bool isProductExistInProductsList = currentState.discountProductsList.any(
       (e) => e.id == id,
     );
-    if (!isProductExisteInProductsList) return null;
+    if (!isProductExistInProductsList) return null;
     return currentState.discountProductsList.firstWhere((e) => e.id == id);
   }
 }
